@@ -1,73 +1,106 @@
-# React + TypeScript + Vite
+# Spotify Chatbot — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Interface web do **assistente de suporte do Spotify**. Uma aplicação de chat
+em React que conversa com o agente RAG (LangGraph + busca semântica) exposto
+pela API FastAPI. O usuário faz perguntas em linguagem natural sobre a Central
+de Ajuda do Spotify (senha, Premium, pagamentos, etc.) e recebe a resposta
+sintetizada já com as fontes citadas.
 
-Currently, two official plugins are available:
+> A documentação da API consumida por este frontend está em [`api.md`](api.md).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Stack
 
-## React Compiler
+- **React 19** + **TypeScript**
+- **Vite** — dev server com HMR e build de produção
+- **React Router** — roteamento (`/chat`)
+- **Axios** — cliente HTTP para a API
+- **ESLint** — lint
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Funcionalidades
 
-## Expanding the ESLint configuration
+- **Chat de suporte** — envie perguntas e receba respostas do agente em pt-BR.
+- **Fontes citadas** — cada resposta lista as URLs da Central de Ajuda usadas
+  como referência (links abrem em nova aba).
+- **Mensagem de boas-vindas** ao iniciar a conversa.
+- **Indicador de digitação** enquanto o agente processa a requisição.
+- **Nova conversa** — botão na sidebar reinicia o histórico.
+- **Tratamento de erro** — aviso amigável quando a API está indisponível.
+- **Auto-scroll** para a última mensagem.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Estrutura
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```
+src/
+├── main.tsx              # Entrada da app: React Router (/chat)
+├── main.ts               # Instância central do axios (baseURL da API)
+├── index.css             # Estilos globais
+├── pages/
+│   ├── chatbot.tsx       # Página principal do chat (estado, envio, render)
+│   └── chatbot.css
+├── components/
+│   ├── Sidebar.tsx       # Marca, "Nova conversa" e rodapé
+│   └── Sidebar.css
+└── assets/               # Imagens e ícones
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Como rodar
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Pré-requisito: a **API FastAPI** deve estar rodando (por padrão em
+`http://127.0.0.1:8000`). Veja [`api.md`](api.md) para instruções.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev
 ```
+
+O dev server sobe em `http://localhost:5173`. Todas as rotas redirecionam
+para `/chat`.
+
+### Scripts
+
+| Script            | Descrição                                    |
+|-------------------|----------------------------------------------|
+| `npm run dev`     | Dev server com HMR                           |
+| `npm run build`   | Type-check (`tsc -b`) + build de produção    |
+| `npm run preview` | Serve o build de produção localmente         |
+| `npm run lint`    | Executa o ESLint                             |
+
+## Integração com a API
+
+O cliente axios é configurado em [`src/main.ts`](src/main.ts) com a `baseURL`
+apontando para a API:
+
+```ts
+const api = axios.create({
+  baseURL: 'http://127.0.0.1:8000/',
+  headers: { 'Content-Type': 'application/json' },
+})
+```
+
+A página de chat envia cada pergunta via `POST /conversation`:
+
+```jsonc
+// request
+{ "message": "Como faço para trocar minha senha?" }
+
+// response
+{
+  "response": "Para trocar sua senha, acesse ...",
+  "sources": ["https://support.spotify.com/br-pt/article/reset-password/"]
+}
+```
+
+Para apontar para outra URL da API, ajuste a `baseURL` em `src/main.ts`.
+
+## Docker
+
+Há um [`Dockerfile`](Dockerfile) que roda o dev server do Vite dentro de um
+container (`node:22-alpine`), expondo a porta `5173`:
+
+```bash
+docker build -t spotify-chatbot-frontend .
+docker run -p 5173:5173 spotify-chatbot-frontend
+```
+
+> O container executa `npm run dev -- --host`. Certifique-se de que a API
+> esteja acessível a partir do container.
