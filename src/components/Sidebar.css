@@ -1,0 +1,90 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 280px;
+  flex-shrink: 0;
+  padding: 24px 20px;
+  background: #000000;
+  color: #ffffff;
+  border-right: 1px solid #181818;
+}
+
+.sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sidebar__logo {
+  width: 40px;
+  height: 40px;
+  color: #1db954;
+  flex-shrink: 0;
+}
+
+.sidebar__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.sidebar__subtitle {
+  font-size: 0.78rem;
+  color: #a7a7a7;
+}
+
+.sidebar__new-chat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 500px;
+  background: #1db954;
+  color: #000000;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.sidebar__new-chat:hover {
+  background: #1ed760;
+  transform: scale(1.02);
+}
+
+.sidebar__new-chat span {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.sidebar__footer {
+  margin-top: auto;
+  font-size: 0.72rem;
+  color: #6a6a6a;
+  line-height: 1.5;
+}
+
+@media (max-width: 720px) {
+  .sidebar {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-right: none;
+    border-bottom: 1px solid #181818;
+  }
+
+  .sidebar__footer {
+    display: none;
+  }
+
+  .sidebar__new-chat {
+    margin-left: auto;
+  }
+}
